@@ -1,0 +1,9 @@
+<%- include('_open') %>
+  <h1><%= t('admin_dashboard') %></h1>
+  <div class="stat-grid">
+    <div class="stat"><div class="label"><%= t('products') %></div><div class="value"><%= productCount %></div></div>
+    <div class="stat"><div class="label"><%= t('categories') %></div><div class="value"><%= categoryCount %></div></div>
+    <div class="stat"><div class="label"><%= t('orders') %></div><div class="value"><%= orderCount %></div></div>
+    <div class="stat"><div class="label">Revenue</div><div class="value"><%= formatPrice(revenue) %></div></div>
+  </div>
+<%- include('_close') %>

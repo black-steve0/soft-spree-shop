@@ -1,0 +1,12 @@
+<div style="display:flex;justify-content:center;margin:40px 0">
+  <form class="form" method="post" action="/login">
+    <h1 style="margin-top:0;color:var(--primary-ink)"><%= t('sign_in') %></h1>
+    <% if (error) { %><div class="error"><%= error %></div><% } %>
+    <div class="field"><label><%= t('email') %></label><input type="email" name="email" required></div>
+    <div class="field"><label><%= t('password') %></label><input type="password" name="password" required></div>
+    <button class="btn" type="submit"><%= t('sign_in') %></button>
+    <p style="margin-top:16px;font-size:14px;color:var(--ink-soft)">
+      <%= t('no_account') %> <a href="/register"><%= t('sign_up') %></a>
+    </p>
+  </form>
+</div>

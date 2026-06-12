@@ -1,0 +1,43 @@
+<%- include('_open') %>
+  <h1><%= t('categories') %></h1>
+
+  <form class="form wide" method="post" action="/admin/categories" style="margin-bottom:24px">
+    <div class="row">
+      <div class="field"><label><%= t('slug') %></label><input name="slug" required placeholder="home-goods"></div>
+      <div class="field"><label><%= t('name_en') %></label><input name="name_en" required></div>
+    </div>
+    <div class="field"><label><%= t('name_ar') %></label><input name="name_ar" required dir="rtl"></div>
+    <button class="btn" type="submit">+ <%= t('new_category') %></button>
+  </form>
+
+  <% if (cats.length === 0) { %>
+    <div class="empty"><%= t('no_categories') %></div>
+  <% } else { %>
+    <table class="table">
+      <thead><tr><th><%= t('slug') %></th><th><%= t('name_en') %></th><th><%= t('name_ar') %></th><th></th></tr></thead>
+      <tbody>
+        <% cats.forEach(c => { %>
+          <tr>
+            <td><code><%= c.slug %></code></td>
+            <td>
+              <form method="post" action="/admin/categories" style="display:flex;gap:6px">
+                <input type="hidden" name="id" value="<%= c.id %>">
+                <input type="hidden" name="slug" value="<%= c.slug %>">
+                <input name="name_en" value="<%= c.name_en %>">
+            </td>
+            <td>
+                <input name="name_ar" value="<%= c.name_ar %>" dir="rtl">
+                <button class="btn secondary" type="submit"><%= t('save') %></button>
+              </form>
+            </td>
+            <td>
+              <form method="post" action="/admin/categories/<%= c.id %>/delete" onsubmit="return confirm('<%= t('confirm_delete') %>')">
+                <button class="btn danger" type="submit"><%= t('delete') %></button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+<%- include('_close') %>

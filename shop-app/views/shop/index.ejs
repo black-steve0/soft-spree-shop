@@ -1,0 +1,29 @@
+<section class="hero">
+  <h1><%= t('site_name') %></h1>
+  <p><%= t('tagline') %></p>
+</section>
+
+<div class="pills">
+  <a href="/" class="pill <%= !categoryId ? 'on' : '' %>"><%= t('all_categories') %></a>
+  <% cats.forEach(c => { %>
+    <a href="/?category=<%= c.id %>" class="pill <%= categoryId === c.id ? 'on' : '' %>"><%= c[nameField] %></a>
+  <% }) %>
+</div>
+
+<% if (products.length === 0) { %>
+  <div class="empty"><%= t('no_products') %></div>
+<% } else { %>
+  <div class="grid">
+    <% products.forEach(p => { %>
+      <a class="card" href="/product/<%= p.id %>">
+        <div class="card-img">
+          <% if (p.image_path) { %><img src="<%= p.image_path %>" alt=""><% } else { %>✿<% } %>
+        </div>
+        <div class="card-body">
+          <h3><%= p[nameField] %></h3>
+          <div class="price"><%= formatPrice(p.price_cents) %></div>
+        </div>
+      </a>
+    <% }) %>
+  </div>
+<% } %>

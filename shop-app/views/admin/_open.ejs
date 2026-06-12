@@ -1,0 +1,8 @@
+<div class="admin-shell">
+  <aside class="admin-side">
+    <a href="/admin" class="<%= currentPath === '/admin' ? 'on' : '' %>"><%= t('admin_dashboard') %></a>
+    <a href="/admin/products" class="<%= currentPath.startsWith('/admin/products') ? 'on' : '' %>"><%= t('products') %></a>
+    <a href="/admin/categories" class="<%= currentPath.startsWith('/admin/categories') ? 'on' : '' %>"><%= t('categories') %></a>
+    <a href="/admin/orders" class="<%= currentPath.startsWith('/admin/orders') ? 'on' : '' %>"><%= t('orders') %></a>
+  </aside>
+  <section class="admin-main">

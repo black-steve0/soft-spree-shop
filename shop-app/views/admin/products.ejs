@@ -1,0 +1,31 @@
+<%- include('_open') %>
+  <div class="toolbar">
+    <h1 style="margin:0"><%= t('products') %></h1>
+    <a class="btn" href="/admin/products/new">+ <%= t('new_product') %></a>
+  </div>
+  <% if (products.length === 0) { %>
+    <div class="empty"><%= t('no_products') %></div>
+  <% } else { %>
+    <table class="table">
+      <thead><tr><th></th><th><%= t('name_en') %></th><th><%= t('name_ar') %></th><th><%= t('category') %></th><th><%= t('price') %></th><th><%= t('stock') %></th><th></th></tr></thead>
+      <tbody>
+        <% products.forEach(p => { %>
+          <tr>
+            <td style="width:60px"><% if (p.image_path) { %><img src="<%= p.image_path %>" style="width:48px;height:48px;object-fit:cover;border-radius:8px"><% } %></td>
+            <td><%= p.name_en %><% if (!p.active) { %> <small style="color:var(--danger)">(off)</small><% } %></td>
+            <td><%= p.name_ar %></td>
+            <td><%= p.cat_name || '—' %></td>
+            <td><%= formatPrice(p.price_cents) %></td>
+            <td><%= p.stock %></td>
+            <td style="white-space:nowrap">
+              <a class="btn secondary" href="/admin/products/<%= p.id %>/edit"><%= t('edit') %></a>
+              <form method="post" action="/admin/products/<%= p.id %>/delete" style="display:inline" onsubmit="return confirm('<%= t('confirm_delete') %>')">
+                <button class="btn danger" type="submit"><%= t('delete') %></button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+<%- include('_close') %>

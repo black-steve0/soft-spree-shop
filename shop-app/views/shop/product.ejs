@@ -1,0 +1,24 @@
+<div class="product-detail">
+  <div class="img">
+    <% if (product.image_path) { %><img src="<%= product.image_path %>" alt=""><% } %>
+  </div>
+  <div>
+    <a href="/" class="btn ghost">← <%= t('back') %></a>
+    <h1><%= product[nameField] %></h1>
+    <div class="price"><%= formatPrice(product.price_cents) %></div>
+    <p><%= product[descField] %></p>
+    <% if (product.stock > 0) { %>
+      <p style="color: var(--accent)"><%= t('stock_left', { n: product.stock }) %></p>
+      <form method="post" action="/cart/add">
+        <input type="hidden" name="product_id" value="<%= product.id %>">
+        <div class="field" style="max-width:180px">
+          <label><%= t('quantity') %></label>
+          <input type="number" name="quantity" min="1" max="<%= product.stock %>" value="1">
+        </div>
+        <button class="btn" type="submit"><%= t('add_to_cart') %></button>
+      </form>
+    <% } else { %>
+      <p style="color: var(--danger)"><%= t('out_of_stock') %></p>
+    <% } %>
+  </div>
+</div>
