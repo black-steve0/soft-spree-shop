@@ -7,7 +7,9 @@ const SQLiteStore = require('connect-sqlite3')(session);
 const bcrypt = require('bcryptjs');
 const multer = require('multer');
 const expressLayouts = require('express-ejs-layouts');
+const crypto = require('crypto');
 const db = require('./db');
+const { sendVerificationEmail } = require('./mailer');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
