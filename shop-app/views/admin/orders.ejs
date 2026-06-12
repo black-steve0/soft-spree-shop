@@ -1,0 +1,21 @@
+<%- include('_open') %>
+  <h1><%= t('orders') %></h1>
+  <% if (orders.length === 0) { %>
+    <div class="empty">—</div>
+  <% } else { %>
+    <table class="table">
+      <thead><tr><th>#</th><th>Date</th><th>Email</th><th><%= t('total') %></th><th>Status</th></tr></thead>
+      <tbody>
+        <% orders.forEach(o => { %>
+          <tr>
+            <td>#<%= o.id %></td>
+            <td><%= o.created_at %></td>
+            <td><%= o.email || '—' %></td>
+            <td><%= formatPrice(o.total_cents) %></td>
+            <td><%= o.status %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+<%- include('_close') %>
