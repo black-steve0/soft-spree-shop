@@ -65,4 +65,11 @@ CREATE TABLE IF NOT EXISTS order_items (
 );
 `);
 
+
+// Migrations for older databases (idempotent — ignore "duplicate column" errors)
+function tryAlter(sql) { try { db.exec(sql); } catch (e) { /* already exists */ } }
+tryAlter("ALTER TABLE users ADD COLUMN email_verified INTEGER NOT NULL DEFAULT 0");
+tryAlter("ALTER TABLE users ADD COLUMN verify_token TEXT");
+tryAlter("ALTER TABLE users ADD COLUMN verify_sent_at TEXT");
+
 module.exports = db;
