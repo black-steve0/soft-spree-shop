@@ -16,6 +16,9 @@ CREATE TABLE IF NOT EXISTS users (
   password_hash TEXT NOT NULL,
   name TEXT,
   is_admin INTEGER NOT NULL DEFAULT 0,
+  email_verified INTEGER NOT NULL DEFAULT 0,
+  verify_token TEXT,
+  verify_sent_at TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -61,5 +64,12 @@ CREATE TABLE IF NOT EXISTS order_items (
   quantity INTEGER NOT NULL
 );
 `);
+
+
+// Migrations for older databases (idempotent — ignore "duplicate column" errors)
+function tryAlter(sql) { try { db.exec(sql); } catch (e) { /* already exists */ } }
+tryAlter("ALTER TABLE users ADD COLUMN email_verified INTEGER NOT NULL DEFAULT 0");
+tryAlter("ALTER TABLE users ADD COLUMN verify_token TEXT");
+tryAlter("ALTER TABLE users ADD COLUMN verify_sent_at TEXT");
 
 module.exports = db;

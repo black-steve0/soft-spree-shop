@@ -7,7 +7,9 @@ const SQLiteStore = require('connect-sqlite3')(session);
 const bcrypt = require('bcryptjs');
 const multer = require('multer');
 const expressLayouts = require('express-ejs-layouts');
+const crypto = require('crypto');
 const db = require('./db');
+const { sendVerificationEmail } = require('./mailer');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -233,13 +235,18 @@ app.get('/checkout/success', async (req, res) => {
 
 // --- Auth ------------------------------------------------------------------
 app.get('/login', (req, res) => {
-  res.render('auth/login', { title: res.locals.t('sign_in'), error: null });
+  res.render('auth/login', { title: res.locals.t('sign_in'), error: null, notice: req.query.notice || null });
 });
 app.post('/login', (req, res) => {
   const { email, password } = req.body;
   const user = db.prepare('SELECT * FROM users WHERE email=?').get(String(email || '').trim().toLowerCase());
   if (!user || !bcrypt.compareSync(String(password || ''), user.password_hash)) {
-    return res.status(401).render('auth/login', { title: res.locals.t('sign_in'), error: res.locals.t('login_failed') });
+    return res.status(401).render('auth/login', { title: res.locals.t('sign_in'), error: res.locals.t('login_failed'), notice: null });
+  }
+  if (!user.email_verified) {
+    return res.status(403).render('auth/verify_notice', {
+      title: res.locals.t('verify_title'), email: user.email, resent: false,
+    });
   }
   req.session.userId = user.id;
   res.redirect(user.is_admin ? '/admin' : '/');
@@ -247,7 +254,7 @@ app.post('/login', (req, res) => {
 app.get('/register', (req, res) => {
   res.render('auth/register', { title: res.locals.t('sign_up'), error: null });
 });
-app.post('/register', (req, res) => {
+app.post('/register', async (req, res) => {
   const email = String(req.body.email || '').trim().toLowerCase();
   const name = String(req.body.name || '').trim();
   const password = String(req.body.password || '');
@@ -259,10 +266,39 @@ app.post('/register', (req, res) => {
     return res.status(400).render('auth/register', { title: res.locals.t('sign_up'), error: 'Email already registered.' });
   }
   const hash = bcrypt.hashSync(password, 10);
-  const info = db.prepare('INSERT INTO users (email, password_hash, name) VALUES (?, ?, ?)').run(email, hash, name);
-  req.session.userId = info.lastInsertRowid;
-  res.redirect('/');
+  const token = crypto.randomBytes(32).toString('hex');
+  db.prepare(`INSERT INTO users (email, password_hash, name, email_verified, verify_token, verify_sent_at)
+              VALUES (?, ?, ?, 0, ?, datetime('now'))`).run(email, hash, name, token);
+  const base = process.env.BASE_URL || `http://localhost:${PORT}`;
+  try {
+    await sendVerificationEmail({ to: email, link: `${base}/verify/${token}`, lang: req.lang });
+  } catch (e) {
+    console.error('Email send failed:', e.message);
+  }
+  res.render('auth/verify_notice', { title: res.locals.t('verify_title'), email, resent: false });
 });
+
+app.get('/verify/:token', (req, res) => {
+  const user = db.prepare('SELECT * FROM users WHERE verify_token=?').get(req.params.token);
+  if (!user) return res.status(400).render('auth/verify_result', { title: res.locals.t('verify_title'), ok: false });
+  db.prepare("UPDATE users SET email_verified=1, verify_token=NULL WHERE id=?").run(user.id);
+  req.session.userId = user.id;
+  res.render('auth/verify_result', { title: res.locals.t('verify_title'), ok: true });
+});
+
+app.post('/verify/resend', async (req, res) => {
+  const email = String(req.body.email || '').trim().toLowerCase();
+  const user = db.prepare('SELECT * FROM users WHERE email=?').get(email);
+  if (user && !user.email_verified) {
+    const token = crypto.randomBytes(32).toString('hex');
+    db.prepare("UPDATE users SET verify_token=?, verify_sent_at=datetime('now') WHERE id=?").run(token, user.id);
+    const base = process.env.BASE_URL || `http://localhost:${PORT}`;
+    try { await sendVerificationEmail({ to: email, link: `${base}/verify/${token}`, lang: req.lang }); }
+    catch (e) { console.error('Email send failed:', e.message); }
+  }
+  res.render('auth/verify_notice', { title: res.locals.t('verify_title'), email, resent: true });
+});
+
 app.post('/logout', (req, res) => { req.session.destroy(() => res.redirect('/')); });
 
 // --- Admin -----------------------------------------------------------------
