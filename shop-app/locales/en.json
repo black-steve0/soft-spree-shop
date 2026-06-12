@@ -51,5 +51,15 @@
   "slug": "Slug",
   "confirm_delete": "Delete this item?",
   "back": "Back",
-  "login_failed": "Invalid email or password."
+  "login_failed": "Invalid email or password.",
+  "owner_note": "A small shop, made with care",
+  "verify_title": "Verify your email",
+  "verify_sent_to": "We've sent a verification link to",
+  "verify_instructions": "Click the link in the email to activate your account. Check your spam folder if you don't see it.",
+  "verify_resend": "Resend verification email",
+  "verify_resent": "If the email exists, a new verification link was sent.",
+  "verify_success_title": "Email verified",
+  "verify_success_body": "Your account is now active. Happy browsing!",
+  "verify_failed_title": "Invalid or expired link",
+  "verify_failed_body": "This verification link is no longer valid. Please sign in to request a new one."
 }
