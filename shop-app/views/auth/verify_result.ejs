@@ -1,0 +1,13 @@
+<div style="display:flex;justify-content:center;margin:60px 0">
+  <div class="form" style="text-align:center">
+    <% if (ok) { %>
+      <h1 style="margin-top:0">✓ <%= t('verify_success_title') %></h1>
+      <p class="lead"><%= t('verify_success_body') %></p>
+      <a class="btn brand" href="/"><%= t('continue_shopping') %></a>
+    <% } else { %>
+      <h1 style="margin-top:0;color:var(--danger)"><%= t('verify_failed_title') %></h1>
+      <p class="lead"><%= t('verify_failed_body') %></p>
+      <a class="btn secondary" href="/login"><%= t('sign_in') %></a>
+    <% } %>
+  </div>
+</div>
