@@ -1,6 +1,6 @@
 <div style="display:flex;justify-content:center;margin:40px 0">
   <form class="form" method="post" action="/register">
-    <h1 style="margin-top:0;color:var(--primary-ink)"><%= t('sign_up') %></h1>
+    <h1 style="margin-top:0;color:var(--brand-ink)"><%= t('sign_up') %></h1>
     <% if (error) { %><div class="error"><%= error %></div><% } %>
     <div class="field"><label><%= t('name') %></label><input type="text" name="name"></div>
     <div class="field"><label><%= t('email') %></label><input type="email" name="email" required></div>
