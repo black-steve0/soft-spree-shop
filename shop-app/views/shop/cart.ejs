@@ -1,0 +1,50 @@
+<h1 style="margin-top:24px"><%= t('nav_cart') %></h1>
+
+<% if (items.length === 0) { %>
+  <div class="empty">
+    <p><%= t('empty_cart') %></p>
+    <a class="btn" href="/"><%= t('continue_shopping') %></a>
+  </div>
+<% } else { %>
+  <table class="table">
+    <thead>
+      <tr>
+        <th><%= t('products') %></th>
+        <th><%= t('price') %></th>
+        <th><%= t('quantity') %></th>
+        <th><%= t('subtotal') %></th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% items.forEach(it => { %>
+        <tr>
+          <td><%= it.product[nameField] %></td>
+          <td><%= formatPrice(it.product.price_cents) %></td>
+          <td>
+            <form method="post" action="/cart/update" style="display:flex;gap:6px">
+              <input type="hidden" name="product_id" value="<%= it.product.id %>">
+              <input class="qty-input" type="number" name="quantity" min="0" max="<%= it.product.stock %>" value="<%= it.quantity %>">
+              <button class="btn secondary" type="submit"><%= t('save') %></button>
+            </form>
+          </td>
+          <td><%= formatPrice(it.product.price_cents * it.quantity) %></td>
+          <td>
+            <form method="post" action="/cart/remove">
+              <input type="hidden" name="product_id" value="<%= it.product.id %>">
+              <button class="btn ghost" type="submit"><%= t('remove') %></button>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+      <tr>
+        <td colspan="3" style="text-align:end"><strong><%= t('total') %></strong></td>
+        <td colspan="2"><strong><%= formatPrice(total) %></strong></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <form method="post" action="/checkout" style="margin-top:20px;text-align:end">
+    <button class="btn" type="submit"><%= t('checkout') %> →</button>
+  </form>
+<% } %>
