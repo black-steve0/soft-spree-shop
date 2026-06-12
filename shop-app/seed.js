@@ -35,7 +35,7 @@ if (existing) {
   console.log(`Admin user already exists: ${adminEmail}`);
 } else {
   const hash = bcrypt.hashSync(adminPassword, 10);
-  db.prepare('INSERT INTO users (email, password_hash, name, is_admin) VALUES (?, ?, ?, 1)')
+  db.prepare('INSERT INTO users (email, password_hash, name, is_admin, email_verified) VALUES (?, ?, ?, 1, 1)')
     .run(adminEmail, hash, 'Admin');
   console.log(`Created admin user: ${adminEmail} / ${adminPassword}`);
 }
